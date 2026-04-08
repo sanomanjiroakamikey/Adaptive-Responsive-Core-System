@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * ARCS+ Adaptive Rehabilitation Contract System Plus API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -40,7 +40,19 @@ export type TaskProofStatus =
 export const TaskProofStatus = {
   pending: "pending",
   verified: "verified",
+  flagged: "flagged",
   failed: "failed",
+} as const;
+
+export type TaskVerificationStatus =
+  | (typeof TaskVerificationStatus)[keyof typeof TaskVerificationStatus]
+  | null;
+
+export const TaskVerificationStatus = {
+  unverified: "unverified",
+  pending: "pending",
+  verified: "verified",
+  flagged: "flagged",
 } as const;
 
 export interface Task {
@@ -55,6 +67,14 @@ export interface Task {
   assignedNgoName?: string | null;
   proofText?: string | null;
   proofStatus?: TaskProofStatus;
+  verificationStatus?: TaskVerificationStatus;
+  verificationNote?: string | null;
+  totalFundsAllocated?: number | null;
+  fundsUsed?: number | null;
+  fundsRemaining?: number | null;
+  peopleHelped?: number | null;
+  workCompletionPercentage?: number | null;
+  fundEfficiency?: number | null;
   createdAt: string;
   updatedAt: string;
   dueDate?: string | null;
@@ -76,6 +96,8 @@ export interface CreateTaskBody {
   priority: CreateTaskBodyPriority;
   impactScore: number;
   dueDate?: string | null;
+  totalFundsAllocated?: number | null;
+  peopleHelped?: number | null;
 }
 
 export type UpdateTaskBodyStatus =
@@ -104,6 +126,23 @@ export interface UpdateTaskBody {
   priority?: UpdateTaskBodyPriority;
   title?: string;
   description?: string;
+  totalFundsAllocated?: number;
+  fundsUsed?: number;
+  peopleHelped?: number;
+  workCompletionPercentage?: number;
+}
+
+export type VerifyTaskBodyVerificationStatus =
+  (typeof VerifyTaskBodyVerificationStatus)[keyof typeof VerifyTaskBodyVerificationStatus];
+
+export const VerifyTaskBodyVerificationStatus = {
+  verified: "verified",
+  flagged: "flagged",
+} as const;
+
+export interface VerifyTaskBody {
+  verificationStatus: VerifyTaskBodyVerificationStatus;
+  verificationNote?: string | null;
 }
 
 export type GenerateTasksBodyDamageLevel =
@@ -136,6 +175,11 @@ export interface Ngo {
   successRate: number;
   contactEmail: string;
   region: string;
+  totalFundsReceived: number;
+  totalFundsUsed: number;
+  suspicionScore: number;
+  trustScore: number;
+  fundEfficiencyScore: number;
 }
 
 export interface CreateNgoBody {
@@ -171,6 +215,9 @@ export interface SubmitProofBody {
   ngoId: string;
   proofText: string;
   imageUrl?: string | null;
+  fundsUsed?: number | null;
+  peopleHelped?: number | null;
+  workCompletionPercentage?: number | null;
 }
 
 export type ProofResultProofStatus =
@@ -179,6 +226,7 @@ export type ProofResultProofStatus =
 export const ProofResultProofStatus = {
   pending: "pending",
   verified: "verified",
+  flagged: "flagged",
   failed: "failed",
 } as const;
 
@@ -196,6 +244,9 @@ export const AlertType = {
   duplicate: "duplicate",
   overload: "overload",
   no_ngo: "no_ngo",
+  fund_misuse: "fund_misuse",
+  low_efficiency: "low_efficiency",
+  unverified_work: "unverified_work",
 } as const;
 
 export type AlertSeverity = (typeof AlertSeverity)[keyof typeof AlertSeverity];
@@ -233,6 +284,10 @@ export interface DashboardSummary {
   criticalAlerts: number;
   deadZones: number;
   overallCompletionRate: number;
+  totalFundsAllocated: number;
+  totalFundsUsed: number;
+  fundsUtilizationRate: number;
+  flaggedTasks: number;
 }
 
 export interface ChartDataPoint {
@@ -251,6 +306,48 @@ export interface AreaStat {
   assignedNgos: number;
   isDeadZone: boolean;
   completionRate: number;
+  totalFundsAllocated: number;
+  fundsUsed: number;
+}
+
+export interface FundDashboard {
+  totalFundsAllocated: number;
+  totalFundsUsed: number;
+  totalFundsRemaining: number;
+  utilizationRate: number;
+  totalPeopleHelped: number;
+  averageCostPerPerson: number;
+  flaggedTasksCount: number;
+  suspiciousNgosCount: number;
+  verifiedTasksCount: number;
+  pendingVerificationCount: number;
+  highEfficiencyNgos: number;
+  lowEfficiencyNgos: number;
+  totalFundAlerts: number;
+}
+
+export interface NgoFundComparison {
+  name: string;
+  fundsReceived: number;
+  fundsUsed: number;
+  peopleHelped: number;
+  trustScore: number;
+  suspicionScore: number;
+  fundEfficiency: number;
+}
+
+export interface NgoFundUtilization {
+  ngo: Ngo;
+  tasks: Task[];
+  totalFundsReceived: number;
+  totalFundsUsed: number;
+  totalPeopleHelped: number;
+  fundEfficiencyScore: number;
+  suspicionScore: number;
+  trustScore: number;
+  verifiedTasks: number;
+  flaggedTasks: number;
+  pendingVerificationTasks: number;
 }
 
 export type GetTasksParams = {

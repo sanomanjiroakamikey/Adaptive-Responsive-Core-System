@@ -12,9 +12,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Building2, Plus, Mail, MapPin, CheckCircle, XCircle, Clock } from "lucide-react";
+import { Building2, Plus, Mail, MapPin, CheckCircle, XCircle, Clock, Shield, TrendingUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
 
 const createNgoSchema = z.object({
   name: z.string().min(2, "Name is required"),
@@ -23,6 +24,12 @@ const createNgoSchema = z.object({
   contactEmail: z.string().email("Valid email is required"),
   region: z.string().min(2, "Region is required"),
 });
+
+function formatINR(amount: number): string {
+  if (amount >= 100000) return `₹${(amount / 100000).toFixed(1)}L`;
+  if (amount >= 1000) return `₹${(amount / 1000).toFixed(1)}K`;
+  return `₹${amount}`;
+}
 
 export default function Ngos() {
   const { data: ngos, isLoading } = useGetNgos({ query: { queryKey: getGetNgosQueryKey() }});
@@ -63,7 +70,7 @@ export default function Ngos() {
           <h1 className="text-3xl font-bold tracking-tight">NGO Directory</h1>
           <p className="text-muted-foreground">Manage and monitor non-governmental organizations.</p>
         </div>
-        
+
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button data-testid="btn-add-ngo">
@@ -160,7 +167,7 @@ export default function Ngos() {
       <Card>
         <CardHeader className="pb-4">
           <CardTitle>Operational Organizations</CardTitle>
-          <CardDescription>Real-time performance and capacity metrics for all registered entities.</CardDescription>
+          <CardDescription>Performance, capacity, and fund accountability for all registered entities.</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
@@ -172,9 +179,11 @@ export default function Ngos() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableHead className="w-[250px]">Organization</TableHead>
+                    <TableHead className="w-[220px]">Organization</TableHead>
                     <TableHead>Focus / Region</TableHead>
                     <TableHead>Load Status</TableHead>
+                    <TableHead className="text-right">Funds</TableHead>
+                    <TableHead className="text-right">Trust</TableHead>
                     <TableHead className="text-right">Performance</TableHead>
                     <TableHead className="text-right">Task History</TableHead>
                   </TableRow>
@@ -183,13 +192,14 @@ export default function Ngos() {
                   {ngos.map((ngo) => {
                     const loadPercentage = ngo.capacity > 0 ? (ngo.currentLoad / ngo.capacity) * 100 : 0;
                     const isOverloaded = loadPercentage >= 100;
-                    
+                    const isRisky = ngo.suspicionScore >= 40;
+
                     return (
-                      <TableRow key={ngo.id} data-testid={`ngo-row-${ngo.id}`}>
+                      <TableRow key={ngo.id} data-testid={`ngo-row-${ngo.id}`} className={isRisky ? "bg-destructive/5" : ""}>
                         <TableCell>
                           <div className="font-medium flex items-center gap-2">
-                            <Building2 className="h-4 w-4 text-muted-foreground" />
-                            {ngo.name}
+                            <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
+                            <span>{ngo.name}</span>
                           </div>
                           <div className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
                             <Mail className="h-3 w-3" /> {ngo.contactEmail}
@@ -204,9 +214,9 @@ export default function Ngos() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <div className="flex flex-col gap-1.5 max-w-[150px]">
+                          <div className="flex flex-col gap-1.5 max-w-[140px]">
                             <div className="flex justify-between text-xs">
-                              <span>{ngo.currentLoad} / {ngo.capacity} active</span>
+                              <span>{ngo.currentLoad} / {ngo.capacity}</span>
                               <span className={isOverloaded ? "text-destructive font-bold" : "text-muted-foreground"}>
                                 {Math.round(loadPercentage)}%
                               </span>
@@ -216,11 +226,34 @@ export default function Ngos() {
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex flex-col items-end gap-1">
-                            <div className="text-xl font-bold font-mono tracking-tighter">
-                              {ngo.performanceScore}
+                          <div className="flex flex-col items-end gap-0.5">
+                            <span className="font-mono text-sm font-semibold">{formatINR(ngo.totalFundsReceived)}</span>
+                            <span className="text-[10px] text-muted-foreground">recv / <span className="text-yellow-500">{formatINR(ngo.totalFundsUsed)}</span> used</span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex flex-col items-end gap-0.5">
+                            <div className="flex items-center gap-1">
+                              <Shield className="h-3 w-3 text-muted-foreground" />
+                              <span className={cn(
+                                "text-sm font-bold font-mono",
+                                ngo.trustScore >= 75 ? "text-primary" : ngo.trustScore >= 50 ? "text-yellow-500" : "text-destructive"
+                              )}>{ngo.trustScore}</span>
                             </div>
-                            <span className="text-xs text-muted-foreground">Global Score</span>
+                            {ngo.suspicionScore >= 30 && (
+                              <Badge variant="destructive" className="text-[9px] font-mono">
+                                SUSPICION {ngo.suspicionScore}
+                              </Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex flex-col items-end gap-1">
+                            <div className="flex items-center gap-1">
+                              <TrendingUp className="h-3 w-3 text-muted-foreground" />
+                              <span className="text-lg font-bold font-mono tracking-tighter">{ngo.performanceScore}</span>
+                            </div>
+                            <span className="text-[10px] text-muted-foreground">Efficiency: {ngo.fundEfficiencyScore}</span>
                           </div>
                         </TableCell>
                         <TableCell className="text-right">

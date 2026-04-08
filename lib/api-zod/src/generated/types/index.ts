@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * ARCS+ Adaptive Rehabilitation Contract System Plus API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export * from "./alert";
@@ -19,6 +19,7 @@ export * from "./createTaskBody";
 export * from "./createTaskBodyPriority";
 export * from "./dashboardSummary";
 export * from "./errorResponse";
+export * from "./fundDashboard";
 export * from "./generateTasksBody";
 export * from "./generateTasksBodyDamageLevel";
 export * from "./getTasksParams";
@@ -26,6 +27,8 @@ export * from "./getTasksPriority";
 export * from "./getTasksStatus";
 export * from "./healthStatus";
 export * from "./ngo";
+export * from "./ngoFundComparison";
+export * from "./ngoFundUtilization";
 export * from "./proofResult";
 export * from "./proofResultProofStatus";
 export * from "./submitProofBody";
@@ -33,6 +36,9 @@ export * from "./task";
 export * from "./taskPriority";
 export * from "./taskProofStatus";
 export * from "./taskStatus";
+export * from "./taskVerificationStatus";
 export * from "./updateTaskBody";
 export * from "./updateTaskBodyPriority";
 export * from "./updateTaskBodyStatus";
+export * from "./verifyTaskBody";
+export * from "./verifyTaskBodyVerificationStatus";

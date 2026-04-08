@@ -16,6 +16,11 @@ export const ngosTable = pgTable("ngos", {
   successRate: real("success_rate").notNull().default(100),
   contactEmail: text("contact_email").notNull(),
   region: text("region").notNull(),
+  totalFundsReceived: real("total_funds_received").notNull().default(0),
+  totalFundsUsed: real("total_funds_used").notNull().default(0),
+  suspicionScore: real("suspicion_score").notNull().default(0),
+  trustScore: real("trust_score").notNull().default(100),
+  fundEfficiencyScore: real("fund_efficiency_score").notNull().default(100),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

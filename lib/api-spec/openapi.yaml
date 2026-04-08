@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: ARCS+ Adaptive Rehabilitation Contract System Plus API
 servers:
   - url: /api
@@ -21,6 +21,8 @@ tags:
     description: System alerts
   - name: dashboard
     description: Dashboard summaries
+  - name: funds
+    description: Fund monitoring
 
 paths:
   /healthz:
@@ -142,7 +144,7 @@ paths:
     patch:
       operationId: updateTask
       tags: [tasks]
-      summary: Update a task status
+      summary: Update a task status or funds
       parameters:
         - name: taskId
           in: path
@@ -177,6 +179,37 @@ paths:
       responses:
         "200":
           description: Reallocated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tasks/{taskId}/verify:
+    post:
+      operationId: verifyTask
+      tags: [tasks]
+      summary: Verify or flag a task's proof of work
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyTaskBody"
+      responses:
+        "200":
+          description: Verification result
           content:
             application/json:
               schema:
@@ -246,6 +279,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /ngos/{ngoId}/fund-utilization:
+    get:
+      operationId: getNgoFundUtilization
+      tags: [ngos]
+      summary: Get NGO fund utilization details with per-task breakdown
+      parameters:
+        - name: ngoId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: NGO fund utilization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NgoFundUtilization"
+        "404":
+          description: NGO not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /assign:
     post:
       operationId: assignTask
@@ -300,7 +358,7 @@ paths:
     get:
       operationId: getAlerts
       tags: [alerts]
-      summary: Get system alerts (dead zones, delays, duplicates)
+      summary: Get system alerts
       responses:
         "200":
           description: List of alerts
@@ -354,6 +412,49 @@ paths:
                 items:
                   $ref: "#/components/schemas/AreaStat"
 
+  /fund-dashboard:
+    get:
+      operationId: getFundDashboard
+      tags: [funds]
+      summary: Get overall fund monitoring summary
+      responses:
+        "200":
+          description: Fund dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FundDashboard"
+
+  /fund-dashboard/ngo-comparison:
+    get:
+      operationId: getFundNgoComparison
+      tags: [funds]
+      summary: Fund efficiency comparison across NGOs for chart
+      responses:
+        "200":
+          description: NGO fund comparison data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NgoFundComparison"
+
+  /fund-dashboard/flagged-tasks:
+    get:
+      operationId: getFlaggedTasks
+      tags: [funds]
+      summary: Get all tasks with fund/work efficiency issues
+      responses:
+        "200":
+          description: Flagged tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
 components:
   schemas:
     HealthStatus:
@@ -405,7 +506,32 @@ components:
           nullable: true
         proofStatus:
           type: string
-          enum: [pending, verified, failed]
+          enum: [pending, verified, flagged, failed]
+          nullable: true
+        verificationStatus:
+          type: string
+          enum: [unverified, pending, verified, flagged]
+          nullable: true
+        verificationNote:
+          type: string
+          nullable: true
+        totalFundsAllocated:
+          type: number
+          nullable: true
+        fundsUsed:
+          type: number
+          nullable: true
+        fundsRemaining:
+          type: number
+          nullable: true
+        peopleHelped:
+          type: number
+          nullable: true
+        workCompletionPercentage:
+          type: number
+          nullable: true
+        fundEfficiency:
+          type: number
           nullable: true
         createdAt:
           type: string
@@ -442,6 +568,12 @@ components:
         dueDate:
           type: string
           nullable: true
+        totalFundsAllocated:
+          type: number
+          nullable: true
+        peopleHelped:
+          type: number
+          nullable: true
       required:
         - title
         - description
@@ -462,6 +594,26 @@ components:
           type: string
         description:
           type: string
+        totalFundsAllocated:
+          type: number
+        fundsUsed:
+          type: number
+        peopleHelped:
+          type: number
+        workCompletionPercentage:
+          type: number
+
+    VerifyTaskBody:
+      type: object
+      properties:
+        verificationStatus:
+          type: string
+          enum: [verified, flagged]
+        verificationNote:
+          type: string
+          nullable: true
+      required:
+        - verificationStatus
 
     GenerateTasksBody:
       type: object
@@ -507,6 +659,16 @@ components:
           type: string
         region:
           type: string
+        totalFundsReceived:
+          type: number
+        totalFundsUsed:
+          type: number
+        suspicionScore:
+          type: number
+        trustScore:
+          type: number
+        fundEfficiencyScore:
+          type: number
       required:
         - id
         - name
@@ -521,6 +683,11 @@ components:
         - successRate
         - contactEmail
         - region
+        - totalFundsReceived
+        - totalFundsUsed
+        - suspicionScore
+        - trustScore
+        - fundEfficiencyScore
 
     CreateNgoBody:
       type: object
@@ -583,6 +750,15 @@ components:
         imageUrl:
           type: string
           nullable: true
+        fundsUsed:
+          type: number
+          nullable: true
+        peopleHelped:
+          type: number
+          nullable: true
+        workCompletionPercentage:
+          type: number
+          nullable: true
       required:
         - taskId
         - ngoId
@@ -595,7 +771,7 @@ components:
           $ref: "#/components/schemas/Task"
         proofStatus:
           type: string
-          enum: [pending, verified, failed]
+          enum: [pending, verified, flagged, failed]
         message:
           type: string
       required:
@@ -610,7 +786,7 @@ components:
           type: string
         type:
           type: string
-          enum: [dead_zone, delay, duplicate, overload, no_ngo]
+          enum: [dead_zone, delay, duplicate, overload, no_ngo, fund_misuse, low_efficiency, unverified_work]
         severity:
           type: string
           enum: [critical, high, medium, low]
@@ -667,6 +843,14 @@ components:
           type: number
         overallCompletionRate:
           type: number
+        totalFundsAllocated:
+          type: number
+        totalFundsUsed:
+          type: number
+        fundsUtilizationRate:
+          type: number
+        flaggedTasks:
+          type: number
       required:
         - totalTasks
         - pendingTasks
@@ -680,6 +864,10 @@ components:
         - criticalAlerts
         - deadZones
         - overallCompletionRate
+        - totalFundsAllocated
+        - totalFundsUsed
+        - fundsUtilizationRate
+        - flaggedTasks
 
     ChartDataPoint:
       type: object
@@ -718,6 +906,10 @@ components:
           type: boolean
         completionRate:
           type: number
+        totalFundsAllocated:
+          type: number
+        fundsUsed:
+          type: number
       required:
         - area
         - totalTasks
@@ -726,3 +918,115 @@ components:
         - assignedNgos
         - isDeadZone
         - completionRate
+        - totalFundsAllocated
+        - fundsUsed
+
+    FundDashboard:
+      type: object
+      properties:
+        totalFundsAllocated:
+          type: number
+        totalFundsUsed:
+          type: number
+        totalFundsRemaining:
+          type: number
+        utilizationRate:
+          type: number
+        totalPeopleHelped:
+          type: number
+        averageCostPerPerson:
+          type: number
+        flaggedTasksCount:
+          type: number
+        suspiciousNgosCount:
+          type: number
+        verifiedTasksCount:
+          type: number
+        pendingVerificationCount:
+          type: number
+        highEfficiencyNgos:
+          type: number
+        lowEfficiencyNgos:
+          type: number
+        totalFundAlerts:
+          type: number
+      required:
+        - totalFundsAllocated
+        - totalFundsUsed
+        - totalFundsRemaining
+        - utilizationRate
+        - totalPeopleHelped
+        - averageCostPerPerson
+        - flaggedTasksCount
+        - suspiciousNgosCount
+        - verifiedTasksCount
+        - pendingVerificationCount
+        - highEfficiencyNgos
+        - lowEfficiencyNgos
+        - totalFundAlerts
+
+    NgoFundComparison:
+      type: object
+      properties:
+        name:
+          type: string
+        fundsReceived:
+          type: number
+        fundsUsed:
+          type: number
+        peopleHelped:
+          type: number
+        trustScore:
+          type: number
+        suspicionScore:
+          type: number
+        fundEfficiency:
+          type: number
+      required:
+        - name
+        - fundsReceived
+        - fundsUsed
+        - peopleHelped
+        - trustScore
+        - suspicionScore
+        - fundEfficiency
+
+    NgoFundUtilization:
+      type: object
+      properties:
+        ngo:
+          $ref: "#/components/schemas/Ngo"
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        totalFundsReceived:
+          type: number
+        totalFundsUsed:
+          type: number
+        totalPeopleHelped:
+          type: number
+        fundEfficiencyScore:
+          type: number
+        suspicionScore:
+          type: number
+        trustScore:
+          type: number
+        verifiedTasks:
+          type: number
+        flaggedTasks:
+          type: number
+        pendingVerificationTasks:
+          type: number
+      required:
+        - ngo
+        - tasks
+        - totalFundsReceived
+        - totalFundsUsed
+        - totalPeopleHelped
+        - fundEfficiencyScore
+        - suspicionScore
+        - trustScore
+        - verifiedTasks
+        - flaggedTasks
+        - pendingVerificationTasks

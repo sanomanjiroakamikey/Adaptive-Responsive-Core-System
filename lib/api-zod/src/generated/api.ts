@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * ARCS+ Adaptive Rehabilitation Contract System Plus API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -50,7 +50,17 @@ export const GetTasksResponseItem = zod.object({
   assignedNgoId: zod.string().nullish(),
   assignedNgoName: zod.string().nullish(),
   proofText: zod.string().nullish(),
-  proofStatus: zod.enum(["pending", "verified", "failed"]).nullish(),
+  proofStatus: zod.enum(["pending", "verified", "flagged", "failed"]).nullish(),
+  verificationStatus: zod
+    .enum(["unverified", "pending", "verified", "flagged"])
+    .nullish(),
+  verificationNote: zod.string().nullish(),
+  totalFundsAllocated: zod.number().nullish(),
+  fundsUsed: zod.number().nullish(),
+  fundsRemaining: zod.number().nullish(),
+  peopleHelped: zod.number().nullish(),
+  workCompletionPercentage: zod.number().nullish(),
+  fundEfficiency: zod.number().nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
   dueDate: zod.string().nullish(),
@@ -67,6 +77,8 @@ export const CreateTaskBody = zod.object({
   priority: zod.enum(["high", "medium", "low"]),
   impactScore: zod.number(),
   dueDate: zod.string().nullish(),
+  totalFundsAllocated: zod.number().nullish(),
+  peopleHelped: zod.number().nullish(),
 });
 
 /**
@@ -103,14 +115,24 @@ export const GetTaskResponse = zod.object({
   assignedNgoId: zod.string().nullish(),
   assignedNgoName: zod.string().nullish(),
   proofText: zod.string().nullish(),
-  proofStatus: zod.enum(["pending", "verified", "failed"]).nullish(),
+  proofStatus: zod.enum(["pending", "verified", "flagged", "failed"]).nullish(),
+  verificationStatus: zod
+    .enum(["unverified", "pending", "verified", "flagged"])
+    .nullish(),
+  verificationNote: zod.string().nullish(),
+  totalFundsAllocated: zod.number().nullish(),
+  fundsUsed: zod.number().nullish(),
+  fundsRemaining: zod.number().nullish(),
+  peopleHelped: zod.number().nullish(),
+  workCompletionPercentage: zod.number().nullish(),
+  fundEfficiency: zod.number().nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
   dueDate: zod.string().nullish(),
 });
 
 /**
- * @summary Update a task status
+ * @summary Update a task status or funds
  */
 export const UpdateTaskParams = zod.object({
   taskId: zod.coerce.string(),
@@ -130,6 +152,10 @@ export const UpdateTaskBody = zod.object({
   priority: zod.enum(["high", "medium", "low"]).optional(),
   title: zod.string().optional(),
   description: zod.string().optional(),
+  totalFundsAllocated: zod.number().optional(),
+  fundsUsed: zod.number().optional(),
+  peopleHelped: zod.number().optional(),
+  workCompletionPercentage: zod.number().optional(),
 });
 
 export const UpdateTaskResponse = zod.object({
@@ -150,7 +176,17 @@ export const UpdateTaskResponse = zod.object({
   assignedNgoId: zod.string().nullish(),
   assignedNgoName: zod.string().nullish(),
   proofText: zod.string().nullish(),
-  proofStatus: zod.enum(["pending", "verified", "failed"]).nullish(),
+  proofStatus: zod.enum(["pending", "verified", "flagged", "failed"]).nullish(),
+  verificationStatus: zod
+    .enum(["unverified", "pending", "verified", "flagged"])
+    .nullish(),
+  verificationNote: zod.string().nullish(),
+  totalFundsAllocated: zod.number().nullish(),
+  fundsUsed: zod.number().nullish(),
+  fundsRemaining: zod.number().nullish(),
+  peopleHelped: zod.number().nullish(),
+  workCompletionPercentage: zod.number().nullish(),
+  fundEfficiency: zod.number().nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
   dueDate: zod.string().nullish(),
@@ -181,7 +217,63 @@ export const ReallocateTaskResponse = zod.object({
   assignedNgoId: zod.string().nullish(),
   assignedNgoName: zod.string().nullish(),
   proofText: zod.string().nullish(),
-  proofStatus: zod.enum(["pending", "verified", "failed"]).nullish(),
+  proofStatus: zod.enum(["pending", "verified", "flagged", "failed"]).nullish(),
+  verificationStatus: zod
+    .enum(["unverified", "pending", "verified", "flagged"])
+    .nullish(),
+  verificationNote: zod.string().nullish(),
+  totalFundsAllocated: zod.number().nullish(),
+  fundsUsed: zod.number().nullish(),
+  fundsRemaining: zod.number().nullish(),
+  peopleHelped: zod.number().nullish(),
+  workCompletionPercentage: zod.number().nullish(),
+  fundEfficiency: zod.number().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  dueDate: zod.string().nullish(),
+});
+
+/**
+ * @summary Verify or flag a task's proof of work
+ */
+export const VerifyTaskParams = zod.object({
+  taskId: zod.coerce.string(),
+});
+
+export const VerifyTaskBody = zod.object({
+  verificationStatus: zod.enum(["verified", "flagged"]),
+  verificationNote: zod.string().nullish(),
+});
+
+export const VerifyTaskResponse = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  description: zod.string(),
+  area: zod.string(),
+  priority: zod.enum(["high", "medium", "low"]),
+  impactScore: zod.number(),
+  status: zod.enum([
+    "pending",
+    "assigned",
+    "in_progress",
+    "completed",
+    "failed",
+    "delayed",
+  ]),
+  assignedNgoId: zod.string().nullish(),
+  assignedNgoName: zod.string().nullish(),
+  proofText: zod.string().nullish(),
+  proofStatus: zod.enum(["pending", "verified", "flagged", "failed"]).nullish(),
+  verificationStatus: zod
+    .enum(["unverified", "pending", "verified", "flagged"])
+    .nullish(),
+  verificationNote: zod.string().nullish(),
+  totalFundsAllocated: zod.number().nullish(),
+  fundsUsed: zod.number().nullish(),
+  fundsRemaining: zod.number().nullish(),
+  peopleHelped: zod.number().nullish(),
+  workCompletionPercentage: zod.number().nullish(),
+  fundEfficiency: zod.number().nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
   dueDate: zod.string().nullish(),
@@ -204,6 +296,11 @@ export const GetNgosResponseItem = zod.object({
   successRate: zod.number(),
   contactEmail: zod.string(),
   region: zod.string(),
+  totalFundsReceived: zod.number(),
+  totalFundsUsed: zod.number(),
+  suspicionScore: zod.number(),
+  trustScore: zod.number(),
+  fundEfficiencyScore: zod.number(),
 });
 export const GetNgosResponse = zod.array(GetNgosResponseItem);
 
@@ -239,6 +336,87 @@ export const GetNgoResponse = zod.object({
   successRate: zod.number(),
   contactEmail: zod.string(),
   region: zod.string(),
+  totalFundsReceived: zod.number(),
+  totalFundsUsed: zod.number(),
+  suspicionScore: zod.number(),
+  trustScore: zod.number(),
+  fundEfficiencyScore: zod.number(),
+});
+
+/**
+ * @summary Get NGO fund utilization details with per-task breakdown
+ */
+export const GetNgoFundUtilizationParams = zod.object({
+  ngoId: zod.coerce.string(),
+});
+
+export const GetNgoFundUtilizationResponse = zod.object({
+  ngo: zod.object({
+    id: zod.string(),
+    name: zod.string(),
+    specialization: zod.string(),
+    capacity: zod.number(),
+    currentLoad: zod.number(),
+    available: zod.boolean(),
+    performanceScore: zod.number(),
+    completedTasks: zod.number(),
+    delayedTasks: zod.number(),
+    failedTasks: zod.number(),
+    successRate: zod.number(),
+    contactEmail: zod.string(),
+    region: zod.string(),
+    totalFundsReceived: zod.number(),
+    totalFundsUsed: zod.number(),
+    suspicionScore: zod.number(),
+    trustScore: zod.number(),
+    fundEfficiencyScore: zod.number(),
+  }),
+  tasks: zod.array(
+    zod.object({
+      id: zod.string(),
+      title: zod.string(),
+      description: zod.string(),
+      area: zod.string(),
+      priority: zod.enum(["high", "medium", "low"]),
+      impactScore: zod.number(),
+      status: zod.enum([
+        "pending",
+        "assigned",
+        "in_progress",
+        "completed",
+        "failed",
+        "delayed",
+      ]),
+      assignedNgoId: zod.string().nullish(),
+      assignedNgoName: zod.string().nullish(),
+      proofText: zod.string().nullish(),
+      proofStatus: zod
+        .enum(["pending", "verified", "flagged", "failed"])
+        .nullish(),
+      verificationStatus: zod
+        .enum(["unverified", "pending", "verified", "flagged"])
+        .nullish(),
+      verificationNote: zod.string().nullish(),
+      totalFundsAllocated: zod.number().nullish(),
+      fundsUsed: zod.number().nullish(),
+      fundsRemaining: zod.number().nullish(),
+      peopleHelped: zod.number().nullish(),
+      workCompletionPercentage: zod.number().nullish(),
+      fundEfficiency: zod.number().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+      dueDate: zod.string().nullish(),
+    }),
+  ),
+  totalFundsReceived: zod.number(),
+  totalFundsUsed: zod.number(),
+  totalPeopleHelped: zod.number(),
+  fundEfficiencyScore: zod.number(),
+  suspicionScore: zod.number(),
+  trustScore: zod.number(),
+  verifiedTasks: zod.number(),
+  flaggedTasks: zod.number(),
+  pendingVerificationTasks: zod.number(),
 });
 
 /**
@@ -268,7 +446,19 @@ export const AssignTaskResponse = zod.object({
     assignedNgoId: zod.string().nullish(),
     assignedNgoName: zod.string().nullish(),
     proofText: zod.string().nullish(),
-    proofStatus: zod.enum(["pending", "verified", "failed"]).nullish(),
+    proofStatus: zod
+      .enum(["pending", "verified", "flagged", "failed"])
+      .nullish(),
+    verificationStatus: zod
+      .enum(["unverified", "pending", "verified", "flagged"])
+      .nullish(),
+    verificationNote: zod.string().nullish(),
+    totalFundsAllocated: zod.number().nullish(),
+    fundsUsed: zod.number().nullish(),
+    fundsRemaining: zod.number().nullish(),
+    peopleHelped: zod.number().nullish(),
+    workCompletionPercentage: zod.number().nullish(),
+    fundEfficiency: zod.number().nullish(),
     createdAt: zod.string(),
     updatedAt: zod.string(),
     dueDate: zod.string().nullish(),
@@ -287,6 +477,11 @@ export const AssignTaskResponse = zod.object({
     successRate: zod.number(),
     contactEmail: zod.string(),
     region: zod.string(),
+    totalFundsReceived: zod.number(),
+    totalFundsUsed: zod.number(),
+    suspicionScore: zod.number(),
+    trustScore: zod.number(),
+    fundEfficiencyScore: zod.number(),
   }),
   method: zod.enum(["smart", "manual"]),
   reason: zod.string(),
@@ -300,6 +495,9 @@ export const SubmitProofBody = zod.object({
   ngoId: zod.string(),
   proofText: zod.string(),
   imageUrl: zod.string().nullish(),
+  fundsUsed: zod.number().nullish(),
+  peopleHelped: zod.number().nullish(),
+  workCompletionPercentage: zod.number().nullish(),
 });
 
 export const SubmitProofResponse = zod.object({
@@ -321,21 +519,42 @@ export const SubmitProofResponse = zod.object({
     assignedNgoId: zod.string().nullish(),
     assignedNgoName: zod.string().nullish(),
     proofText: zod.string().nullish(),
-    proofStatus: zod.enum(["pending", "verified", "failed"]).nullish(),
+    proofStatus: zod
+      .enum(["pending", "verified", "flagged", "failed"])
+      .nullish(),
+    verificationStatus: zod
+      .enum(["unverified", "pending", "verified", "flagged"])
+      .nullish(),
+    verificationNote: zod.string().nullish(),
+    totalFundsAllocated: zod.number().nullish(),
+    fundsUsed: zod.number().nullish(),
+    fundsRemaining: zod.number().nullish(),
+    peopleHelped: zod.number().nullish(),
+    workCompletionPercentage: zod.number().nullish(),
+    fundEfficiency: zod.number().nullish(),
     createdAt: zod.string(),
     updatedAt: zod.string(),
     dueDate: zod.string().nullish(),
   }),
-  proofStatus: zod.enum(["pending", "verified", "failed"]),
+  proofStatus: zod.enum(["pending", "verified", "flagged", "failed"]),
   message: zod.string(),
 });
 
 /**
- * @summary Get system alerts (dead zones, delays, duplicates)
+ * @summary Get system alerts
  */
 export const GetAlertsResponseItem = zod.object({
   id: zod.string(),
-  type: zod.enum(["dead_zone", "delay", "duplicate", "overload", "no_ngo"]),
+  type: zod.enum([
+    "dead_zone",
+    "delay",
+    "duplicate",
+    "overload",
+    "no_ngo",
+    "fund_misuse",
+    "low_efficiency",
+    "unverified_work",
+  ]),
   severity: zod.enum(["critical", "high", "medium", "low"]),
   title: zod.string(),
   message: zod.string(),
@@ -363,6 +582,10 @@ export const GetDashboardSummaryResponse = zod.object({
   criticalAlerts: zod.number(),
   deadZones: zod.number(),
   overallCompletionRate: zod.number(),
+  totalFundsAllocated: zod.number(),
+  totalFundsUsed: zod.number(),
+  fundsUtilizationRate: zod.number(),
+  flaggedTasks: zod.number(),
 });
 
 /**
@@ -390,5 +613,80 @@ export const GetAreaStatsResponseItem = zod.object({
   assignedNgos: zod.number(),
   isDeadZone: zod.boolean(),
   completionRate: zod.number(),
+  totalFundsAllocated: zod.number(),
+  fundsUsed: zod.number(),
 });
 export const GetAreaStatsResponse = zod.array(GetAreaStatsResponseItem);
+
+/**
+ * @summary Get overall fund monitoring summary
+ */
+export const GetFundDashboardResponse = zod.object({
+  totalFundsAllocated: zod.number(),
+  totalFundsUsed: zod.number(),
+  totalFundsRemaining: zod.number(),
+  utilizationRate: zod.number(),
+  totalPeopleHelped: zod.number(),
+  averageCostPerPerson: zod.number(),
+  flaggedTasksCount: zod.number(),
+  suspiciousNgosCount: zod.number(),
+  verifiedTasksCount: zod.number(),
+  pendingVerificationCount: zod.number(),
+  highEfficiencyNgos: zod.number(),
+  lowEfficiencyNgos: zod.number(),
+  totalFundAlerts: zod.number(),
+});
+
+/**
+ * @summary Fund efficiency comparison across NGOs for chart
+ */
+export const GetFundNgoComparisonResponseItem = zod.object({
+  name: zod.string(),
+  fundsReceived: zod.number(),
+  fundsUsed: zod.number(),
+  peopleHelped: zod.number(),
+  trustScore: zod.number(),
+  suspicionScore: zod.number(),
+  fundEfficiency: zod.number(),
+});
+export const GetFundNgoComparisonResponse = zod.array(
+  GetFundNgoComparisonResponseItem,
+);
+
+/**
+ * @summary Get all tasks with fund/work efficiency issues
+ */
+export const GetFlaggedTasksResponseItem = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  description: zod.string(),
+  area: zod.string(),
+  priority: zod.enum(["high", "medium", "low"]),
+  impactScore: zod.number(),
+  status: zod.enum([
+    "pending",
+    "assigned",
+    "in_progress",
+    "completed",
+    "failed",
+    "delayed",
+  ]),
+  assignedNgoId: zod.string().nullish(),
+  assignedNgoName: zod.string().nullish(),
+  proofText: zod.string().nullish(),
+  proofStatus: zod.enum(["pending", "verified", "flagged", "failed"]).nullish(),
+  verificationStatus: zod
+    .enum(["unverified", "pending", "verified", "flagged"])
+    .nullish(),
+  verificationNote: zod.string().nullish(),
+  totalFundsAllocated: zod.number().nullish(),
+  fundsUsed: zod.number().nullish(),
+  fundsRemaining: zod.number().nullish(),
+  peopleHelped: zod.number().nullish(),
+  workCompletionPercentage: zod.number().nullish(),
+  fundEfficiency: zod.number().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  dueDate: zod.string().nullish(),
+});
+export const GetFlaggedTasksResponse = zod.array(GetFlaggedTasksResponseItem);

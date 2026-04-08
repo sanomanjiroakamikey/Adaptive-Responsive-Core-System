@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * ARCS+ Adaptive Rehabilitation Contract System Plus API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { UpdateTaskBodyPriority } from "./updateTaskBodyPriority";
 import type { UpdateTaskBodyStatus } from "./updateTaskBodyStatus";
@@ -13,4 +13,8 @@ export interface UpdateTaskBody {
   priority?: UpdateTaskBodyPriority;
   title?: string;
   description?: string;
+  totalFundsAllocated?: number;
+  fundsUsed?: number;
+  peopleHelped?: number;
+  workCompletionPercentage?: number;
 }

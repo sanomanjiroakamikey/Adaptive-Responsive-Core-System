@@ -1,4 +1,4 @@
-import { pgTable, text, real, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, real, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -14,6 +14,14 @@ export const tasksTable = pgTable("tasks", {
   assignedNgoName: text("assigned_ngo_name"),
   proofText: text("proof_text"),
   proofStatus: text("proof_status"),
+  verificationStatus: text("verification_status").default("unverified"),
+  verificationNote: text("verification_note"),
+  totalFundsAllocated: real("total_funds_allocated").default(0),
+  fundsUsed: real("funds_used").default(0),
+  fundsRemaining: real("funds_remaining").default(0),
+  peopleHelped: integer("people_helped").default(0),
+  workCompletionPercentage: real("work_completion_percentage").default(0),
+  fundEfficiency: real("fund_efficiency"),
   dueDate: timestamp("due_date", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

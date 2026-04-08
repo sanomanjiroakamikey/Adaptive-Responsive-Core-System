@@ -7,7 +7,8 @@ import {
   ShieldCheck, 
   BellRing,
   Menu,
-  Activity
+  Activity,
+  Banknote,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ const navigation = [
   { name: "Assign", href: "/assign", icon: UserPlus },
   { name: "Proof", href: "/proof", icon: ShieldCheck },
   { name: "Alerts", href: "/alerts", icon: BellRing },
+  { name: "Funds", href: "/funds", icon: Banknote },
 ];
 
 export function Sidebar() {

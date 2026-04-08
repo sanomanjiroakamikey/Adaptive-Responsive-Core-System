@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * ARCS+ Adaptive Rehabilitation Contract System Plus API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export type ProofResultProofStatus =
@@ -12,5 +12,6 @@ export type ProofResultProofStatus =
 export const ProofResultProofStatus = {
   pending: "pending",
   verified: "verified",
+  flagged: "flagged",
   failed: "failed",
 } as const;

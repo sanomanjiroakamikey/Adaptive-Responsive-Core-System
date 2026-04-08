@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * ARCS+ Adaptive Rehabilitation Contract System Plus API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -26,14 +26,18 @@ import type {
   CreateTaskBody,
   DashboardSummary,
   ErrorResponse,
+  FundDashboard,
   GenerateTasksBody,
   GetTasksParams,
   HealthStatus,
   Ngo,
+  NgoFundComparison,
+  NgoFundUtilization,
   ProofResult,
   SubmitProofBody,
   Task,
   UpdateTaskBody,
+  VerifyTaskBody,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -464,7 +468,7 @@ export function useGetTask<
 }
 
 /**
- * @summary Update a task status
+ * @summary Update a task status or funds
  */
 export const getUpdateTaskUrl = (taskId: string) => {
   return `/api/tasks/${taskId}`;
@@ -528,7 +532,7 @@ export type UpdateTaskMutationBody = BodyType<UpdateTaskBody>;
 export type UpdateTaskMutationError = ErrorType<unknown>;
 
 /**
- * @summary Update a task status
+ * @summary Update a task status or funds
  */
 export const useUpdateTask = <
   TError = ErrorType<unknown>,
@@ -632,6 +636,93 @@ export const useReallocateTask = <
   TContext
 > => {
   return useMutation(getReallocateTaskMutationOptions(options));
+};
+
+/**
+ * @summary Verify or flag a task's proof of work
+ */
+export const getVerifyTaskUrl = (taskId: string) => {
+  return `/api/tasks/${taskId}/verify`;
+};
+
+export const verifyTask = async (
+  taskId: string,
+  verifyTaskBody: VerifyTaskBody,
+  options?: RequestInit,
+): Promise<Task> => {
+  return customFetch<Task>(getVerifyTaskUrl(taskId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(verifyTaskBody),
+  });
+};
+
+export const getVerifyTaskMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyTask>>,
+    TError,
+    { taskId: string; data: BodyType<VerifyTaskBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof verifyTask>>,
+  TError,
+  { taskId: string; data: BodyType<VerifyTaskBody> },
+  TContext
+> => {
+  const mutationKey = ["verifyTask"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof verifyTask>>,
+    { taskId: string; data: BodyType<VerifyTaskBody> }
+  > = (props) => {
+    const { taskId, data } = props ?? {};
+
+    return verifyTask(taskId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VerifyTaskMutationResult = NonNullable<
+  Awaited<ReturnType<typeof verifyTask>>
+>;
+export type VerifyTaskMutationBody = BodyType<VerifyTaskBody>;
+export type VerifyTaskMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Verify or flag a task's proof of work
+ */
+export const useVerifyTask = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyTask>>,
+    TError,
+    { taskId: string; data: BodyType<VerifyTaskBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof verifyTask>>,
+  TError,
+  { taskId: string; data: BodyType<VerifyTaskBody> },
+  TContext
+> => {
+  return useMutation(getVerifyTaskMutationOptions(options));
 };
 
 /**
@@ -861,6 +952,95 @@ export function useGetNgo<
 }
 
 /**
+ * @summary Get NGO fund utilization details with per-task breakdown
+ */
+export const getGetNgoFundUtilizationUrl = (ngoId: string) => {
+  return `/api/ngos/${ngoId}/fund-utilization`;
+};
+
+export const getNgoFundUtilization = async (
+  ngoId: string,
+  options?: RequestInit,
+): Promise<NgoFundUtilization> => {
+  return customFetch<NgoFundUtilization>(getGetNgoFundUtilizationUrl(ngoId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetNgoFundUtilizationQueryKey = (ngoId: string) => {
+  return [`/api/ngos/${ngoId}/fund-utilization`] as const;
+};
+
+export const getGetNgoFundUtilizationQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNgoFundUtilization>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  ngoId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getNgoFundUtilization>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetNgoFundUtilizationQueryKey(ngoId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getNgoFundUtilization>>
+  > = ({ signal }) =>
+    getNgoFundUtilization(ngoId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!ngoId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNgoFundUtilization>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetNgoFundUtilizationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNgoFundUtilization>>
+>;
+export type GetNgoFundUtilizationQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get NGO fund utilization details with per-task breakdown
+ */
+
+export function useGetNgoFundUtilization<
+  TData = Awaited<ReturnType<typeof getNgoFundUtilization>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  ngoId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getNgoFundUtilization>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNgoFundUtilizationQueryOptions(ngoId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Assign a task to an NGO (smart or manual)
  */
 export const getAssignTaskUrl = () => {
@@ -1033,7 +1213,7 @@ export const useSubmitProof = <
 };
 
 /**
- * @summary Get system alerts (dead zones, delays, duplicates)
+ * @summary Get system alerts
  */
 export const getGetAlertsUrl = () => {
   return `/api/alerts`;
@@ -1078,7 +1258,7 @@ export type GetAlertsQueryResult = NonNullable<
 export type GetAlertsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get system alerts (dead zones, delays, duplicates)
+ * @summary Get system alerts
  */
 
 export function useGetAlerts<
@@ -1314,6 +1494,231 @@ export function useGetAreaStats<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetAreaStatsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get overall fund monitoring summary
+ */
+export const getGetFundDashboardUrl = () => {
+  return `/api/fund-dashboard`;
+};
+
+export const getFundDashboard = async (
+  options?: RequestInit,
+): Promise<FundDashboard> => {
+  return customFetch<FundDashboard>(getGetFundDashboardUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFundDashboardQueryKey = () => {
+  return [`/api/fund-dashboard`] as const;
+};
+
+export const getGetFundDashboardQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFundDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFundDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFundDashboardQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFundDashboard>>
+  > = ({ signal }) => getFundDashboard({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFundDashboard>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFundDashboardQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFundDashboard>>
+>;
+export type GetFundDashboardQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get overall fund monitoring summary
+ */
+
+export function useGetFundDashboard<
+  TData = Awaited<ReturnType<typeof getFundDashboard>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFundDashboard>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFundDashboardQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Fund efficiency comparison across NGOs for chart
+ */
+export const getGetFundNgoComparisonUrl = () => {
+  return `/api/fund-dashboard/ngo-comparison`;
+};
+
+export const getFundNgoComparison = async (
+  options?: RequestInit,
+): Promise<NgoFundComparison[]> => {
+  return customFetch<NgoFundComparison[]>(getGetFundNgoComparisonUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFundNgoComparisonQueryKey = () => {
+  return [`/api/fund-dashboard/ngo-comparison`] as const;
+};
+
+export const getGetFundNgoComparisonQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFundNgoComparison>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFundNgoComparison>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFundNgoComparisonQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFundNgoComparison>>
+  > = ({ signal }) => getFundNgoComparison({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFundNgoComparison>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFundNgoComparisonQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFundNgoComparison>>
+>;
+export type GetFundNgoComparisonQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Fund efficiency comparison across NGOs for chart
+ */
+
+export function useGetFundNgoComparison<
+  TData = Awaited<ReturnType<typeof getFundNgoComparison>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFundNgoComparison>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFundNgoComparisonQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get all tasks with fund/work efficiency issues
+ */
+export const getGetFlaggedTasksUrl = () => {
+  return `/api/fund-dashboard/flagged-tasks`;
+};
+
+export const getFlaggedTasks = async (
+  options?: RequestInit,
+): Promise<Task[]> => {
+  return customFetch<Task[]>(getGetFlaggedTasksUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetFlaggedTasksQueryKey = () => {
+  return [`/api/fund-dashboard/flagged-tasks`] as const;
+};
+
+export const getGetFlaggedTasksQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFlaggedTasks>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFlaggedTasks>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetFlaggedTasksQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getFlaggedTasks>>> = ({
+    signal,
+  }) => getFlaggedTasks({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFlaggedTasks>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFlaggedTasksQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFlaggedTasks>>
+>;
+export type GetFlaggedTasksQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all tasks with fund/work efficiency issues
+ */
+
+export function useGetFlaggedTasks<
+  TData = Awaited<ReturnType<typeof getFlaggedTasks>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getFlaggedTasks>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFlaggedTasksQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

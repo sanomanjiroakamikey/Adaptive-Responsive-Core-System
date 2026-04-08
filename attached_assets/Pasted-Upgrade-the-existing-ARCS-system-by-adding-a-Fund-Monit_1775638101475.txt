@@ -1,0 +1,115 @@
+Upgrade the existing ARCS+ system by adding a Fund Monitoring and NGO Work Verification module.
+
+IMPORTANT:
+This is NOT a simple fund tracking system.
+It must link funds directly to tasks and actual work completion.
+
+--------------------------------------
+
+NEW FEATURES TO ADD:
+
+1. FUND TRACKING PER TASK
+- Each task should include:
+  totalFundsAllocated
+  fundsUsed
+  fundsRemaining
+
+- Example:
+  Task: Food Distribution
+  Funds Allocated: ₹50,000
+  Funds Used: ₹30,000
+  Remaining: ₹20,000
+
+--------------------------------------
+
+2. FUND-TO-WORK LINKING (VERY IMPORTANT)
+- Each task must show:
+  funds allocated vs actual work completed
+
+- Example:
+  ₹50,000 allocated → only 30% work done → flag issue
+
+--------------------------------------
+
+3. NGO FUND UTILIZATION DASHBOARD
+- For each NGO show:
+  total funds received
+  total funds used
+  number of tasks completed
+  efficiency score
+
+--------------------------------------
+
+4. WORK VERIFICATION SYSTEM
+- Each task must have:
+  proof submission (text + optional image)
+  verification status:
+    VERIFIED / PENDING / FLAGGED
+
+--------------------------------------
+
+5. FRAUD / SUSPICION DETECTION
+- Flag if:
+  high funds but low work
+  no proof submitted
+  repeated delays
+
+- Add:
+  suspicionScore for each NGO
+
+--------------------------------------
+
+6. IMPACT VS FUND ANALYSIS
+- Show:
+  funds used vs people helped
+
+- Example:
+  ₹10,000 → 500 people → high efficiency
+  ₹50,000 → 100 people → low efficiency
+
+--------------------------------------
+
+7. ALERT SYSTEM
+- Generate alerts like:
+  “Funds allocated but work not completed”
+  “Low efficiency detected”
+  “Unverified work reported”
+
+--------------------------------------
+
+8. NGO TRUST SCORE
+- Based on:
+  verified work
+  fund efficiency
+  task completion rate
+
+--------------------------------------
+
+UI UPDATES:
+
+Add new sections:
+- Fund Dashboard
+- NGO Performance Panel
+- Alerts Panel
+- Task Financial Details
+
+Use:
+- cards (funds)
+- charts (efficiency)
+- tables (NGO data)
+
+--------------------------------------
+
+GOAL:
+
+Ensure the system answers:
+- Are funds being used properly?
+- Is work actually done?
+- Which NGOs are reliable?
+
+--------------------------------------
+
+OUTPUT:
+
+- Updated full-stack project
+- Clean UI showing fund + work linkage

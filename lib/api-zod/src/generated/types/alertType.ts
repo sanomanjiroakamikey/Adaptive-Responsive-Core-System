@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * ARCS+ Adaptive Rehabilitation Contract System Plus API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export type AlertType = (typeof AlertType)[keyof typeof AlertType];
@@ -14,4 +14,7 @@ export const AlertType = {
   duplicate: "duplicate",
   overload: "overload",
   no_ngo: "no_ngo",
+  fund_misuse: "fund_misuse",
+  low_efficiency: "low_efficiency",
+  unverified_work: "unverified_work",
 } as const;

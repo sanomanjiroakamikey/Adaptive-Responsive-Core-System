@@ -11,6 +11,7 @@ import Ngos from "@/pages/ngos/index";
 import Assign from "@/pages/assign";
 import Proof from "@/pages/proof";
 import Alerts from "@/pages/alerts";
+import Funds from "@/pages/funds";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/assign" component={Assign} />
       <Route path="/proof" component={Proof} />
       <Route path="/alerts" component={Alerts} />
+      <Route path="/funds" component={Funds} />
       <Route component={NotFound} />
     </Switch>
   );

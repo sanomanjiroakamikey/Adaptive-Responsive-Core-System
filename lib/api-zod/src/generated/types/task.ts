@@ -3,11 +3,12 @@
  * Do not edit manually.
  * Api
  * ARCS+ Adaptive Rehabilitation Contract System Plus API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { TaskPriority } from "./taskPriority";
 import type { TaskProofStatus } from "./taskProofStatus";
 import type { TaskStatus } from "./taskStatus";
+import type { TaskVerificationStatus } from "./taskVerificationStatus";
 
 export interface Task {
   id: string;
@@ -21,6 +22,14 @@ export interface Task {
   assignedNgoName?: string | null;
   proofText?: string | null;
   proofStatus?: TaskProofStatus;
+  verificationStatus?: TaskVerificationStatus;
+  verificationNote?: string | null;
+  totalFundsAllocated?: number | null;
+  fundsUsed?: number | null;
+  fundsRemaining?: number | null;
+  peopleHelped?: number | null;
+  workCompletionPercentage?: number | null;
+  fundEfficiency?: number | null;
   createdAt: string;
   updatedAt: string;
   dueDate?: string | null;
