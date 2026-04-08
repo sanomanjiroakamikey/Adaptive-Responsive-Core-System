@@ -1,0 +1,130 @@
+Build a full-stack web application called:
+
+“ARCS+ (Adaptive Rehabilitation Contract System Plus)”
+
+IMPORTANT:
+This is NOT a normal NGO dashboard.
+Do NOT build a map-based system.
+Focus on task-based coordination and automation.
+
+--------------------------------------
+
+CORE IDEA:
+
+Convert disaster rehabilitation into micro-level tasks and automatically assign them to organizations to prevent duplication and ensure balanced recovery.
+
+--------------------------------------
+
+CORE FEATURES:
+
+1. MICRO-TASK SYSTEM
+- Each area has tasks:
+  id, title, description, priority, impactScore, status
+- Example:
+  “Distribute 500 food kits in Zone A”
+
+--------------------------------------
+
+2. AI TASK GENERATION (SIMULATED)
+- Generate tasks automatically based on:
+  area name, population, damage level
+
+--------------------------------------
+
+3. SMART ASSIGNMENT ENGINE
+- Assign tasks to NGOs based on:
+  capacity, past performance, availability
+
+--------------------------------------
+
+4. ANTI-DUPLICATION SYSTEM
+- Prevent duplicate tasks
+- Check if similar task already exists
+
+--------------------------------------
+
+5. AUTO REALLOCATION
+- If task delayed or incomplete:
+  reassign to another NGO
+
+--------------------------------------
+
+6. PROOF OF COMPLETION
+- NGOs upload:
+  proof text + image (optional)
+- Status:
+  pending / verified / failed
+
+--------------------------------------
+
+7. NGO PERFORMANCE SCORE
+- Based on:
+  completed tasks, delays, success rate
+
+--------------------------------------
+
+8. DEAD ZONE DETECTION
+- If no progress in area:
+  mark as “Dead Zone”
+
+--------------------------------------
+
+9. PRIORITY + IMPACT ENGINE
+- Each task has:
+  priority (high, medium, low)
+  impactScore (number)
+
+--------------------------------------
+
+--------------------------------------
+
+UI REQUIREMENTS:
+
+- NOT a map UI
+- Clean modern dashboard
+- Sections:
+  Task Board
+  Assignment Panel
+  NGO Performance
+  Alerts Panel
+
+Include:
+- Cards (tasks)
+- Tables (NGO data)
+- Status badges (pending, completed)
+
+--------------------------------------
+
+BACKEND:
+
+Use:
+Node.js + Express
+
+APIs:
+GET /tasks
+POST /tasks
+POST /assign
+POST /proof
+GET /ngos
+GET /alerts
+
+--------------------------------------
+
+DATA:
+
+Use mock JSON database
+
+--------------------------------------
+
+BONUS:
+
+- Add filters (priority, status)
+- Add charts (task completion rate)
+
+--------------------------------------
+
+OUTPUT:
+
+- Full working project
+- Frontend + backend
+- Instructions to run

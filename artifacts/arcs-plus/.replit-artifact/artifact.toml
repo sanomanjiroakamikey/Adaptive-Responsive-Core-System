@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "ARCS+ Dashboard"
+version = "1.0.0"
+id = "artifacts/arcs-plus"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18499
+
+[services.development]
+run = "pnpm --filter @workspace/arcs-plus run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/arcs-plus", "run", "build" ]
+publicDir = "artifacts/arcs-plus/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18499"
+BASE_PATH = "/"

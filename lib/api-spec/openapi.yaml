@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ARCS+ Adaptive Rehabilitation Contract System Plus API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tasks
+    description: Task management
+  - name: ngos
+    description: NGO management
+  - name: assignments
+    description: Task assignments
+  - name: proofs
+    description: Proof of completion
+  - name: alerts
+    description: System alerts
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,325 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /tasks:
+    get:
+      operationId: getTasks
+      tags: [tasks]
+      summary: List all tasks
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, assigned, in_progress, completed, failed, delayed]
+        - name: priority
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [high, medium, low]
+        - name: area
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a new task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskBody"
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "409":
+          description: Duplicate task detected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tasks/generate:
+    post:
+      operationId: generateTasks
+      tags: [tasks]
+      summary: AI-simulate task generation based on area info
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateTasksBody"
+      responses:
+        "201":
+          description: Generated tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
+  /tasks/{taskId}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get a task by ID
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task status
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskBody"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{taskId}/reallocate:
+    post:
+      operationId: reallocateTask
+      tags: [tasks]
+      summary: Auto-reallocate a delayed or failed task
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Reallocated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /ngos:
+    get:
+      operationId: getNgos
+      tags: [ngos]
+      summary: List all NGOs with performance data
+      responses:
+        "200":
+          description: List of NGOs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ngo"
+
+    post:
+      operationId: createNgo
+      tags: [ngos]
+      summary: Register a new NGO
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNgoBody"
+      responses:
+        "201":
+          description: Created NGO
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ngo"
+
+  /ngos/{ngoId}:
+    get:
+      operationId: getNgo
+      tags: [ngos]
+      summary: Get NGO by ID
+      parameters:
+        - name: ngoId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: NGO details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ngo"
+        "404":
+          description: NGO not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /assign:
+    post:
+      operationId: assignTask
+      tags: [assignments]
+      summary: Assign a task to an NGO (smart or manual)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignTaskBody"
+      responses:
+        "200":
+          description: Assignment result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentResult"
+        "400":
+          description: Assignment failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /proof:
+    post:
+      operationId: submitProof
+      tags: [proofs]
+      summary: Submit proof of task completion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitProofBody"
+      responses:
+        "200":
+          description: Proof submission result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProofResult"
+        "404":
+          description: Task or NGO not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /alerts:
+    get:
+      operationId: getAlerts
+      tags: [alerts]
+      summary: Get system alerts (dead zones, delays, duplicates)
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/completion-chart:
+    get:
+      operationId: getCompletionChart
+      tags: [dashboard]
+      summary: Get task completion rate chart data
+      responses:
+        "200":
+          description: Chart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChartDataPoint"
+
+  /dashboard/area-stats:
+    get:
+      operationId: getAreaStats
+      tags: [dashboard]
+      summary: Get per-area task statistics
+      responses:
+        "200":
+          description: Area stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AreaStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +364,365 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        area:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        impactScore:
+          type: number
+        status:
+          type: string
+          enum: [pending, assigned, in_progress, completed, failed, delayed]
+        assignedNgoId:
+          type: string
+          nullable: true
+        assignedNgoName:
+          type: string
+          nullable: true
+        proofText:
+          type: string
+          nullable: true
+        proofStatus:
+          type: string
+          enum: [pending, verified, failed]
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        dueDate:
+          type: string
+          nullable: true
+      required:
+        - id
+        - title
+        - description
+        - area
+        - priority
+        - impactScore
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateTaskBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        area:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        impactScore:
+          type: number
+        dueDate:
+          type: string
+          nullable: true
+      required:
+        - title
+        - description
+        - area
+        - priority
+        - impactScore
+
+    UpdateTaskBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, assigned, in_progress, completed, failed, delayed]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        title:
+          type: string
+        description:
+          type: string
+
+    GenerateTasksBody:
+      type: object
+      properties:
+        areaName:
+          type: string
+        population:
+          type: number
+        damageLevel:
+          type: string
+          enum: [critical, severe, moderate, minor]
+      required:
+        - areaName
+        - population
+        - damageLevel
+
+    Ngo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        specialization:
+          type: string
+        capacity:
+          type: number
+        currentLoad:
+          type: number
+        available:
+          type: boolean
+        performanceScore:
+          type: number
+        completedTasks:
+          type: number
+        delayedTasks:
+          type: number
+        failedTasks:
+          type: number
+        successRate:
+          type: number
+        contactEmail:
+          type: string
+        region:
+          type: string
+      required:
+        - id
+        - name
+        - specialization
+        - capacity
+        - currentLoad
+        - available
+        - performanceScore
+        - completedTasks
+        - delayedTasks
+        - failedTasks
+        - successRate
+        - contactEmail
+        - region
+
+    CreateNgoBody:
+      type: object
+      properties:
+        name:
+          type: string
+        specialization:
+          type: string
+        capacity:
+          type: number
+        contactEmail:
+          type: string
+        region:
+          type: string
+      required:
+        - name
+        - specialization
+        - capacity
+        - contactEmail
+        - region
+
+    AssignTaskBody:
+      type: object
+      properties:
+        taskId:
+          type: string
+        ngoId:
+          type: string
+          nullable: true
+      required:
+        - taskId
+
+    AssignmentResult:
+      type: object
+      properties:
+        task:
+          $ref: "#/components/schemas/Task"
+        ngo:
+          $ref: "#/components/schemas/Ngo"
+        method:
+          type: string
+          enum: [smart, manual]
+        reason:
+          type: string
+      required:
+        - task
+        - ngo
+        - method
+        - reason
+
+    SubmitProofBody:
+      type: object
+      properties:
+        taskId:
+          type: string
+        ngoId:
+          type: string
+        proofText:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+      required:
+        - taskId
+        - ngoId
+        - proofText
+
+    ProofResult:
+      type: object
+      properties:
+        task:
+          $ref: "#/components/schemas/Task"
+        proofStatus:
+          type: string
+          enum: [pending, verified, failed]
+        message:
+          type: string
+      required:
+        - task
+        - proofStatus
+        - message
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [dead_zone, delay, duplicate, overload, no_ngo]
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        title:
+          type: string
+        message:
+          type: string
+        area:
+          type: string
+          nullable: true
+        taskId:
+          type: string
+          nullable: true
+        ngoId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        resolved:
+          type: boolean
+      required:
+        - id
+        - type
+        - severity
+        - title
+        - message
+        - createdAt
+        - resolved
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalTasks:
+          type: number
+        pendingTasks:
+          type: number
+        assignedTasks:
+          type: number
+        completedTasks:
+          type: number
+        failedTasks:
+          type: number
+        delayedTasks:
+          type: number
+        totalNgos:
+          type: number
+        activeNgos:
+          type: number
+        totalAlerts:
+          type: number
+        criticalAlerts:
+          type: number
+        deadZones:
+          type: number
+        overallCompletionRate:
+          type: number
+      required:
+        - totalTasks
+        - pendingTasks
+        - assignedTasks
+        - completedTasks
+        - failedTasks
+        - delayedTasks
+        - totalNgos
+        - activeNgos
+        - totalAlerts
+        - criticalAlerts
+        - deadZones
+        - overallCompletionRate
+
+    ChartDataPoint:
+      type: object
+      properties:
+        label:
+          type: string
+        completed:
+          type: number
+        pending:
+          type: number
+        failed:
+          type: number
+        total:
+          type: number
+      required:
+        - label
+        - completed
+        - pending
+        - failed
+        - total
+
+    AreaStat:
+      type: object
+      properties:
+        area:
+          type: string
+        totalTasks:
+          type: number
+        completedTasks:
+          type: number
+        pendingTasks:
+          type: number
+        assignedNgos:
+          type: number
+        isDeadZone:
+          type: boolean
+        completionRate:
+          type: number
+      required:
+        - area
+        - totalTasks
+        - completedTasks
+        - pendingTasks
+        - assignedNgos
+        - isDeadZone
+        - completionRate
